@@ -17,6 +17,9 @@ default_floating_border pixel 3
 for_window [class="^.*"] border pixel 3
 # Polybar calendar popup (scripts/calendar.sh) floats at its requested position
 for_window [class="^Calendar$"] floating enable, sticky enable
+# GTK Open/Save dialogs (Thorium, Thunar, ...) remember their last size, which can grow
+# larger than the screen: always open them at a fixed size in the middle of the screen
+for_window [window_role="^GtkFileChooserDialog$"] floating enable, resize set 1200 px 800 px, move position center
 gaps inner 4
 gaps outer 1
 
