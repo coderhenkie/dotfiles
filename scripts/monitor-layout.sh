@@ -12,6 +12,7 @@
 #   monitor-layout.sh --list   only show the detected screens
 #
 # Primary screen (tray, new workspaces): left with 2 screens, middle with 3, otherwise the first.
+# One screen (e.g. an ultrawide on its own): set to its native mode and saved as `single-<output>`.
 
 # No set -e: interactive terminal prompts and optional autorandr/yad calls handle their own exits.
 set -uo pipefail
@@ -63,16 +64,22 @@ best_rate() {
 # apply_order <output>...: place the outputs left to right, preferred mode, highest refresh rate
 apply_order() {
     local -a args=()
-    local primary i prev="" rate
+    local primary i prev="" rate mode
     case $# in
         2) primary=$1 ;;
         3) primary=$2 ;;
         *) primary=$1 ;;
     esac
     for i in "$@"; do
-        args+=(--output "$i" --auto)
+        # --mode instead of --auto: --auto takes the preferred mode's own rate and ignores --rate
+        # (an ultrawide would stay at 60Hz instead of 100Hz)
+        mode=$(xrandr --query | awk -v out="$i" '$1 == out { f = 1; next } f && /^[A-Za-z]/ { exit } f && /\+/ { print $1; exit }')
         rate=$(best_rate "$i")
-        [ -n "$rate" ] && args+=(--rate "$rate")
+        if [ -n "$mode" ] && [ -n "$rate" ]; then
+            args+=(--output "$i" --mode "$mode" --rate "$rate")
+        else
+            args+=(--output "$i" --auto)
+        fi
         if [ -z "$prev" ]; then args+=(--pos 0x0); else args+=(--right-of "$prev"); fi
         [ "$i" = "$primary" ] && args+=(--primary)
         prev=$i
@@ -95,8 +102,17 @@ if [ "$N" -eq 0 ]; then
 fi
 
 if [ "$N" -eq 1 ]; then
+    # Native mode + highest refresh rate (an ultrawide would otherwise get autorandr's `common`
+    # fallback, e.g. 2560x1440 @ 60Hz instead of 3440x1440 @ 100Hz)
     apply_order "${OUTPUTS[0]}"
-    ok "One screen: nothing to arrange."
+    ok "One screen: $(describe "${OUTPUTS[0]}")."
+    if have autorandr; then
+        # Own profile per output (EDID fingerprint), so it does not overwrite the multi-screen `main`
+        SINGLE="single-${OUTPUTS[0]}"
+        autorandr --save "$SINGLE" --force >/dev/null && \
+            ok "Saved as autorandr profile '$SINGLE' (restored at login and when the screen is replugged)."
+        [ -x "$HOME/.config/autorandr/postswitch" ] && AUTORANDR_CURRENT_PROFILE="$SINGLE" "$HOME/.config/autorandr/postswitch"
+    fi
     exit 0
 fi
 
