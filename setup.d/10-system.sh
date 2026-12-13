@@ -37,13 +37,15 @@ log "Installing desktop essentials (network, polkit, viewers, archives, Rofi too
 # gvfs-backends: phones (MTP), SMB/SFTP shares in Thunar     qalc/xdotool/unicode-data/noto emoji: Rofi tools
 # autorandr/arandr: monitor profiles & layout GUI            timeshift: system snapshots
 # earlyoom/zram-tools: low-memory protection
+# libreoffice-writer (+ -gtk3: uses the ColorEngine GTK theme), hunspell-nl/en-us: Word replacement + spell check
 sudo nala install -y \
     network-manager network-manager-gnome wpasupplicant iw mate-polkit \
     zathura zathura-pdf-poppler imv mpv \
     thunar-archive-plugin xarchiver gvfs-backends \
     qalc xdotool unicode-data fonts-noto-color-emoji \
     autorandr arandr timeshift \
-    earlyoom zram-tools
+    earlyoom zram-tools \
+    libreoffice-writer libreoffice-gtk3 hunspell-nl hunspell-en-us
 
 # ukui-polkit gets pulled in as a polkit agent but only starts inside UKUI/MATE; mate-polkit replaces it
 if dpkg -s ukui-polkit >/dev/null 2>&1; then
@@ -196,6 +198,12 @@ for entry in polkit-mate-authentication-agent-1 light-locker autorandr; do
     printf '[Desktop Entry]\nType=Application\nName=%s (disabled: i3/config starts it)\nHidden=true\n' "$entry" \
         > "$HOME/.config/autostart/$entry.desktop"
 done
+
+# LibreOffice: without a desktop environment (i3) it may pick its plain X11 look; force the GTK3 one so
+# it follows the ColorEngine GTK theme (scripts/theme.d/05-gtk-lightdm-icons.sh)
+if ! grep -qs 'SAL_USE_VCLPLUGIN' "$HOME/.xsessionrc"; then
+    printf '# Added by dotfiles setup.sh: LibreOffice uses the GTK3 theme (ColorEngine)\nexport SAL_USE_VCLPLUGIN=gtk3\n' >> "$HOME/.xsessionrc"
+fi
 
 # ~/.local/bin (node, ob, obsidian, ...) on PATH for the whole desktop session: LightDM's X session reads
 # ~/.xsessionrc, not ~/.profile, so without this i3, rofi and their scripts can't find them

@@ -3,7 +3,7 @@
 # Default Applications (xdg-mime)
 # ==========================================
 # Web links -> Thorium, PDFs -> Zathura, images -> imv, audio/video -> mpv,
-# folders -> Thunar. Writes ~/.config/mimeapps.list via xdg-mime; safe to re-run.
+# folders -> Thunar, documents (.docx/.odt) -> LibreOffice Writer. Writes ~/.config/mimeapps.list via xdg-mime; safe to re-run.
 # Only sets a default when that app's .desktop file is installed.
 #
 # Usage: default-apps.sh [-h|--help]
@@ -49,5 +49,9 @@ set_default mpv.desktop \
     audio/mpeg audio/mp4 audio/flac audio/ogg audio/x-wav audio/wav audio/opus audio/aac
 
 set_default thunar.desktop inode/directory
+
+set_default libreoffice-writer.desktop \
+    application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword \
+    application/vnd.oasis.opendocument.text application/rtf
 
 ok "Default applications set."
