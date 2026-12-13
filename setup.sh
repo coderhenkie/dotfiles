@@ -243,6 +243,8 @@ source "$DOTFILES_DIR/setup.d/60-links.sh"
 source "$DOTFILES_DIR/setup.d/70-hotkeys.sh"
 # shellcheck source-path=SCRIPTDIR source=setup.d/80-permissions-lockscreen.sh
 source "$DOTFILES_DIR/setup.d/80-permissions-lockscreen.sh"
+# shellcheck source-path=SCRIPTDIR source=setup.d/85-printing.sh
+source "$DOTFILES_DIR/setup.d/85-printing.sh"
 # shellcheck source-path=SCRIPTDIR source=setup.d/90-theme.sh
 source "$DOTFILES_DIR/setup.d/90-theme.sh"
 # shellcheck source-path=SCRIPTDIR source=setup.d/95-network.sh
