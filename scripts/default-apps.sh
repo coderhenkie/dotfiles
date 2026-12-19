@@ -41,7 +41,8 @@ fi
 
 set_default org.pwmt.zathura.desktop application/pdf application/epub+zip
 
-set_default imv.desktop \
+# imv-dir (part of imv) loads the whole folder, so Left/Right browse through the other images
+set_default imv-dir.desktop \
     image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml image/avif image/heif
 
 set_default mpv.desktop \
