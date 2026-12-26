@@ -116,6 +116,9 @@ Categories=Network;Chat;
 Keywords=discord;chat;voice;bellen;
 EOF
 
+# Private Internet Access VPN (vendor installer; Polybar button: scripts/polybar-pia.sh)
+bash "$DOTFILES_DIR/scripts/install-pia.sh" || warn "PIA VPN could not be installed (continuing setup)."
+
 # Configure automatic installation of latest Chrome Web Store extensions for Thorium:
 # 1. Thorium Material Dark Theme (dahfohiipmpcppjbablgfoggbogdmddp)
 # 2. Bitwarden Password Manager  (nngceckbapebfimnlniiiahkandclblb)
