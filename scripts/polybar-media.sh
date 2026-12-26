@@ -3,7 +3,8 @@
 # Polybar Media Status Module
 # ==========================================
 # Shows "<play/pause icon> Artist - Title" for the active MPRIS player
-# (Spotify, Thorium/YouTube, ...). Prefers a playing player, then Spotify, then any paused one.
+# (Spotify, Thorium/YouTube, mpv, ...). Prefers a playing player, then Spotify, then any paused one.
+# SomaFM radio shows with its station: "DEFCON: Artist - Title", "GROOVE SALAD: Artist - Title".
 #   polybar-media.sh          -> follow mode (prints a line whenever something changes)
 #   polybar-media.sh toggle   -> play/pause the shown player
 #   polybar-media.sh next|previous
@@ -25,6 +26,13 @@ MAX_LEN=60
 ICON_PLAYING=$'\uf04b'   # nf-fa-play
 ICON_PAUSED=$'\uf04c'    # nf-fa-pause
 
+# Station names from the radio menu, shown in capitals in front of the track
+declare -A STATION_NAMES=()
+while IFS='|' read -r id name _; do
+    [[ -z "$id" || "$id" == \#* ]] || STATION_NAMES[$id]="$name"
+done < "$DOTFILES_DIR/radio/stations.conf"
+STATION_NAMES[defcon]="DEFCON"
+
 pick_player() {
     local players p status fallback=""
     players=$(playerctl -l 2>/dev/null) || return 1
@@ -43,7 +51,7 @@ pick_player() {
 }
 
 print_status() {
-    local p status artist title text icon
+    local p status artist title text icon url station
     if ! p=$(pick_player); then
         echo ""
         return
@@ -59,6 +67,13 @@ print_status() {
         text="${title:-$artist}"
     fi
     [ -z "$text" ] && { echo ""; return; }
+
+    # SomaFM radio (scripts/radio.sh or any mpv): put the station in front of the track
+    url=$(playerctl -p "$p" metadata xesam:url 2>/dev/null || true)
+    if [[ "$url" =~ somafm\.com/([a-z0-9]+) ]]; then
+        station="${STATION_NAMES[${BASH_REMATCH[1]}]:-${BASH_REMATCH[1]}}"
+        text="${station^^}: $text"
+    fi
 
     if [ "${#text}" -gt "$MAX_LEN" ]; then
         text="${text:0:$((MAX_LEN - 3))}..."

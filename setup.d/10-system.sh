@@ -37,10 +37,11 @@ log "Installing desktop essentials (network, polkit, viewers, archives, Rofi too
 # gvfs-backends: phones (MTP), SMB/SFTP shares in Thunar     qalc/xdotool/unicode-data/noto emoji: Rofi tools
 # autorandr/arandr: monitor profiles & layout GUI            timeshift: system snapshots
 # earlyoom/zram-tools: low-memory protection
+# mpv-mpris: mpv in the Polybar media module                cava: moving bars in the top Polybar
 # libreoffice-writer (+ -gtk3: uses the ColorEngine GTK theme), hunspell-nl/en-us: Word replacement + spell check
 sudo nala install -y \
     network-manager network-manager-gnome wpasupplicant iw mate-polkit \
-    zathura zathura-pdf-poppler imv mpv \
+    zathura zathura-pdf-poppler imv mpv mpv-mpris cava \
     thunar-archive-plugin xarchiver gvfs-backends \
     qalc xdotool unicode-data fonts-noto-color-emoji \
     autorandr arandr timeshift \
