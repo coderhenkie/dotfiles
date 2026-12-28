@@ -25,6 +25,13 @@ case "${1:-}" in
     *)         die "Unknown option: $1 (see --help)" ;;
 esac
 
+# The PIA window needs libOpenGL.so.0, which PIA's installer does not add (without it only the
+# service works and the window never opens). Checked on every run, also when PIA is already there.
+if ! /usr/sbin/ldconfig -p | grep 'libOpenGL\.so\.0' >/dev/null; then
+    log "Installing libopengl0 (needed by the PIA window)..."
+    sudo apt-get install -y libopengl0 || die "PIA: libopengl0 could not be installed."
+fi
+
 if [ "$FORCE" = 0 ] && [ -x /opt/piavpn/bin/piactl ]; then
     ok "PIA $(cat /opt/piavpn/share/version.txt 2>/dev/null || true) is already installed (updates itself): skipping."
     exit 0

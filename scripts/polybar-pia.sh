@@ -31,7 +31,13 @@ pia() { timeout 6 piactl --timeout 5 "$@"; }
 pia_state() { timeout 2 piactl --timeout 1 get connectionstate 2>/dev/null; }
 
 open_client() {
-    setsid env XDG_SESSION_TYPE=X11 /opt/piavpn/bin/pia-client >/dev/null 2>&1 </dev/null 9>&- &
+    local client=/opt/piavpn/bin/pia-client missing
+    missing=$(ldd "$client" 2>/dev/null | awk '/not found/ { print $1 }' | sort -u | paste -sd' ')
+    if [ -n "$missing" ]; then
+        notify -a "PIA VPN" -u critical "PIA window cannot start" "Missing: $missing. Run scripts/install-pia.sh in a terminal."
+        return
+    fi
+    setsid env XDG_SESSION_TYPE=X11 "$client" >/dev/null 2>&1 </dev/null 9>&- &
 }
 
 case "${1:-}" in

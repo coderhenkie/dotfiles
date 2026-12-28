@@ -79,6 +79,7 @@ return {
         },
     },
     -- No markdownlint in notes (Obsidian notes aren't strict markdown); READMEs etc. keep it
+    -- (minus the style rules turned off in .markdownlint.jsonc)
     {
         "mfussenegger/nvim-lint",
         optional = true,
@@ -86,6 +87,7 @@ return {
             linters = {
                 ["markdownlint-cli2"] = {
                     condition = function(ctx) return not in_vault(ctx.filename) end,
+                    prepend_args = { "--config", vim.fn.stdpath("config") .. "/.markdownlint.jsonc" },
                 },
             },
         },

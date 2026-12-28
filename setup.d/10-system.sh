@@ -39,6 +39,7 @@ log "Installing desktop essentials (network, polkit, viewers, archives, Rofi too
 # earlyoom/zram-tools: low-memory protection
 # mpv-mpris: mpv in the Polybar media module                cava: moving bars in the top Polybar
 # libreoffice-writer (+ -gtk3: uses the ColorEngine GTK theme), hunspell-nl/en-us: Word replacement + spell check
+# tigervnc-viewer: VNC client (vncviewer <host>)
 sudo nala install -y \
     network-manager network-manager-gnome wpasupplicant iw mate-polkit \
     zathura zathura-pdf-poppler imv mpv mpv-mpris cava \
@@ -46,7 +47,8 @@ sudo nala install -y \
     qalc xdotool unicode-data fonts-noto-color-emoji \
     autorandr arandr timeshift \
     earlyoom zram-tools \
-    libreoffice-writer libreoffice-gtk3 hunspell-nl hunspell-en-us
+    libreoffice-writer libreoffice-gtk3 hunspell-nl hunspell-en-us \
+    tigervnc-viewer
 
 # ukui-polkit gets pulled in as a polkit agent but only starts inside UKUI/MATE; mate-polkit replaces it
 if dpkg -s ukui-polkit >/dev/null 2>&1; then
